@@ -1,8 +1,8 @@
 import streamlit as st
 import streamlit.components.v1 as components
 
-st.set_page_config(page_title="Heritage Quest", page_icon="🕹", layout="centered")
-st.title("🕹 Heritage Quest – Kelantan Edition")
+st.set_page_config(page_title="Heritage Quest", page_icon="🕹️", layout="centered")
+st.title("🕹️ Heritage Quest – Kelantan Edition")
 st.caption("Walk the map, answer the clues, earn stamps and a high score!")
 
 HTML = """
@@ -17,9 +17,9 @@ canvas{width:100%;max-width:720px;image-rendering:pixelated;border:4px solid #d9
 
 <div id="pad">
 <i></i><button data-k="up">▲</button><i></i>
-<button data-k="left">◀️</button>
+<button data-k="left">◀</button>
 <button data-k="down">▼</button>
-<button data-k="right">▶️</button>
+<button data-k="right">▶</button>
 </div>
 
 <script>
@@ -27,7 +27,7 @@ const cv=document.getElementById('c'),g=cv.getContext('2d'),W=480,H=340;
 const G='#0d3b32',GD='#d9a93a',BR='#4a2f1b',CR='#f7edd6',RD='#8f2d1a';
 
 const L=[
-{n:'Muzium Negeri',i:'🏛',x:140,y:120,q:'The state museum was opened as a museum in which year?',a:['1990','1960','2005']},
+{n:'Muzium Negeri',i:'🏛️',x:140,y:120,q:'The state museum was opened as a museum in which year?',a:['1990','1960','2005']},
 {n:'Pasar Siti Khadijah',i:'🧺',x:500,y:200,q:'The central market is famous for which traders?',a:['Women traders','Fishermen','Goldsmiths']},
 {n:'Street Art KB',i:'🎨',x:300,y:290,q:'Which street is the mural hotspot?',a:["Jalan Dato' Pati",'Jalan Tun Razak','Jalan Bayam']},
 {n:'Kampung Kraftangan',i:'🧵',x:690,y:360,q:'What is the iconic Kelantan moon kite called?',a:['Wau bulan','Layang-layang','Gasing']},
@@ -45,17 +45,24 @@ f:[...Array(60)].map(()=>({x:r()*W,y:r()*H,v:1+r()*1.5,c:C[Math.floor(r()*5)],ph
 }
 }
 
-// NEW: Winner ranking system
+// WINNER RANKING SYSTEM
 function getWinnerTitle(score){
-if(score<=300){
+if(score>=0 && score<=300){
 return 'HERITAGE EXPLORER!';
 }
-else if(score<=500){
+else if(score>=400 && score<=500){
 return 'CULTURAL SEEKER!!';
 }
-else{
+else if(score===600){
 return 'KELANTAN HERITAGE CHAMPION!!!';
 }
+return 'HERITAGE EXPLORER!';
+}
+
+// FINISH GAME: SHOW ACHIEVEMENT REGARDLESS OF HOW THE PLAYER FINISHES
+function finishGame(){
+st='result';
+fx=null;
 }
 
 function reset(){
@@ -97,14 +104,14 @@ lives--;
 inv=90;
 p={x:30,y:60};
 beep(120,.3);
-if(lives<=0)st='over'
+if(lives<=0)finishGame();
 }
 
 function ask(l){
 const o=l.a.map((t,i)=>({t,c:i==0}));
 o.sort(()=>Math.random()-.5);
 q={l,o};
-st='quiz'
+st='quiz';
 }
 
 function answer(i){
@@ -114,7 +121,7 @@ const ok=q.o[i].c;
 if(ok){
 sc+=100;
 beep(880,.2);
-msg='✔️ Correct! +100'
+msg='✔ Correct! +100'
 }else{
 lives--;
 beep(150,.3);
@@ -123,7 +130,14 @@ msg='✘ Answer: '+q.l.a[0]
 
 mt=120;
 nxt++;
-st=lives<=0?'over':(nxt>=L.length?'win':'play')
+
+if(lives<=0){
+finishGame();
+}else if(nxt>=L.length){
+finishGame();
+}else{
+st='play';
+}
 }
 
 function update(){
@@ -159,6 +173,7 @@ g.fillStyle=c;
 g.textAlign=a;
 g.fillText(s,x,y)
 }
+
 function wrap(s,x,y,w,sz){
 let ln='';
 s.split(' ').forEach(wd=>{
@@ -215,7 +230,7 @@ T(i+1+'',l.x-19,l.y-17,10,BR)
 clouds.forEach(c=>{
 g.font='24px serif';
 g.textAlign='center';
-g.fillText('🌧',c.x,c.y+8)
+g.fillText('🌧️',c.x,c.y+8)
 });
 
 if(!inv||Math.floor(Date.now()/80)%2){
@@ -236,7 +251,7 @@ g.fillStyle=GD;
 g.fillRect(0,30,W,2);
 
 T('SCORE '+String(sc).padStart(4,'0'),8,20,13,GD,'left');
-T('LIVES '+'♥️'.repeat(Math.max(lives,0)),W/2,20,13,'#ff6b5a');
+T('LIVES '+'♥'.repeat(Math.max(lives,0)),W/2,20,13,'#ff6b5a');
 T('STAMPS '+Math.floor(nxt/2)+'/3',W-8,20,13,GD,'right');
 
 if(st=='play'){
@@ -245,7 +260,7 @@ T('NEXT: '+l.n,W/2,H-6,11,BR);
 if(mt>0)T(msg,W/2,60,14,RD)
 }
 
-if(st=='title'||st=='over'||st=='win'||st=='quiz'){
+if(st=='title'||st=='over'||st=='result'||st=='quiz'){
 g.fillStyle='rgba(13,59,50,.93)';
 g.fillRect(20,50,W-40,H-80);
 g.strokeStyle=GD;
@@ -257,11 +272,11 @@ if(st=='title'){
 T('HERITAGE QUEST',W/2,100,26,GD);
 T('KELANTAN EDITION',W/2,122,12);
 T('Visit all 6 stops in order.',W/2,160,12);
-T('Answer clues, dodge the rain 🌧',W/2,180,12);
+T('Answer clues, dodge the rain 🌧️',W/2,180,12);
 T('2 places = 1 stamp',W/2,200,12);
 T('Arrows/WASD or D-pad to move',W/2,222,11,GD);
 if(Math.floor(Date.now()/500)%2)
-T('▶️ PRESS ENTER / TAP TO START',W/2,262,13,'#fff')
+T('▶ PRESS ENTER / TAP TO START',W/2,262,13,'#fff')
 }
 
 if(st=='quiz'){
@@ -278,14 +293,8 @@ T((i+1)+'. '+o.t,W/2,171+i*40,13)
 })
 }
 
-if(st=='over'){
-T('GAME OVER',W/2,120,28,'#ff6b5a');
-T('Score: '+sc+'  Stops: '+nxt+'/6',W/2,165,14);
-T('Tap / ENTER to retry',W/2,230,13,GD)
-}
-
-// MODIFIED: Winner screen with 3 achievement levels
-if(st=='win'){
+// GAME OVER RESULT WITH ACHIEVEMENT
+if(st=='result'){
 if(!fx)mkfx();
 
 fx.f.forEach(c=>{
@@ -312,17 +321,18 @@ g.fillRect(b.x,b.y+13,1,16)
 
 const winner=getWinnerTitle(sc);
 
-T('🎉 CONGRATULATIONS! 🎉',W/2,85,20,GD);
-T('You completed the Heritage Hunt!',W/2,115,12);
+T('🎉 GAME COMPLETED! 🎉',W/2,85,19,GD);
+T('Your Heritage Hunt results',W/2,115,12);
 
-T('FINAL SCORE',W/2,155,13,CR);
-T(String(sc)+' / 600',W/2,185,30,'#fff');
+T('FINAL SCORE',W/2,150,13,CR);
+T(String(sc)+' / 600',W/2,180,30,'#fff');
 
-T('YOUR ACHIEVEMENT:',W/2,220,11,GD);
-T(winner,W/2,245,winner.length>25?11:14,'#fff');
+T('YOUR ACHIEVEMENT:',W/2,215,11,GD);
 
-T('You explored Kelantan heritage!',W/2,270,10,CR);
-T('Tap / ENTER to play again',W/2,300,11,GD)
+T(winner,W/2,242,winner.length>25?10:13,'#fff');
+
+T('Stops completed: '+nxt+'/6',W/2,270,11,CR);
+T('Tap / ENTER to play again',W/2,300,11,GD);
 }
 }
 
@@ -335,10 +345,10 @@ loop();
 
 function go(){
 if(st=='title'){
-st='play'
-}else if(st=='over'||st=='win'){
+st='play';
+}else if(st=='result'||st=='over'){
 reset();
-st='play'
+st='play';
 }
 }
 
@@ -361,6 +371,7 @@ if('123'.includes(e.key))answer(+e.key-1)
 onkeyup=e=>{
 if(km[e.key])k[km[e.key]]=0
 };
+
 document.querySelectorAll('#pad button').forEach(b=>{
 const s=v=>e=>{
 e.preventDefault();
@@ -385,4 +396,4 @@ if(i>=0&&i<3)answer(i)
 
 components.html(HTML, height=620)
 
-st.markdown("Tip: 2 locations = 1 stamp, just like the Heritage Hunt map!")
+st.markdown("**Tip:** 2 locations = 1 stamp, just like the Heritage Hunt map!")
