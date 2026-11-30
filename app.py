@@ -1,9 +1,9 @@
 import streamlit as st
 import streamlit.components.v1 as components
 
-st.set_page_config(page_title="Heritage Quest", page_icon="🕹️", layout="centered")
-st.title("🕹️ Heritage Quest – Kelantan Edition")
-st.caption("Walk the map, answer the clues, earn stamps & vouchers!")
+st.set_page_config(page_title="Heritage Quest", page_icon="🕹", layout="centered")
+st.title("🕹 Heritage Quest – Kelantan Edition")
+st.caption("Walk the map, answer the clues, earn stamps and a high score!")
 
 HTML = """
 <style>
@@ -13,28 +13,28 @@ canvas{width:100%;max-width:720px;image-rendering:pixelated;border:4px solid #d9
 #pad button{height:48px;font-size:22px;background:#d9a93a;color:#0d3b32;border:0;border-bottom:4px solid #b88a1d;font-weight:bold}
 </style>
 <canvas id="c" width="480" height="340"></canvas>
-<div id="pad"><i></i><button data-k="up">▲</button><i></i><button data-k="left">◀</button><button data-k="down">▼</button><button data-k="right">▶</button></div>
+<div id="pad"><i></i><button data-k="up">▲</button><i></i><button data-k="left">◀️</button><button data-k="down">▼</button><button data-k="right">▶️</button></div>
 <script>
 const cv=document.getElementById('c'),g=cv.getContext('2d'),W=480,H=340;
 const G='#0d3b32',GD='#d9a93a',BR='#4a2f1b',CR='#f7edd6',RD='#8f2d1a';
 const L=[
-{n:'Muzium Negeri',i:'🏛️',x:140,y:120,q:'The state museum was opened as a museum in which year?',a:['1990','1960','2005']},
+{n:'Muzium Negeri',i:'🏛',x:140,y:120,q:'The state museum was opened as a museum in which year?',a:['1990','1960','2005']},
 {n:'Pasar Siti Khadijah',i:'🧺',x:500,y:200,q:'The central market is famous for which traders?',a:['Women traders','Fishermen','Goldsmiths']},
 {n:'Street Art KB',i:'🎨',x:300,y:290,q:'Which street is the mural hotspot?',a:["Jalan Dato' Pati",'Jalan Tun Razak','Jalan Bayam']},
 {n:'Kampung Kraftangan',i:'🧵',x:690,y:360,q:'What is the iconic Kelantan moon kite called?',a:['Wau bulan','Layang-layang','Gasing']},
 {n:'Nasi Ulam Kampung',i:'🍚',x:150,y:440,q:'What does "ulam" mean?',a:['Fresh herbs & raw veg','Fried fish','Sweet cake']},
 {n:'Masjid Kampung Laut',i:'🕌',x:330,y:505,q:'Why was the timber mosque moved once?',a:['To protect from floods','For a new road','To be near market']}
 ].map(l=>({...l,x:l.x*.52+10,y:l.y*.52+48}));
-const FOOD=['🍛 Nasi Kerabu Set','🍗 Ayam Percik Meal','🍰 Akok & Teh Tarik'];
-let st,sc,lives,nxt,p,clouds,k={},q,inv,msg,mt;
-function reset(){st='title';sc=0;lives=3;nxt=0;inv=0;msg='';p={x:30,y:60};
+let fx,st,sc,lives,nxt,p,clouds,k={},q,inv,msg,mt;
+function mkfx(){const C=[GD,RD,'#ff6b5a','#9fc0b4','#fff'],r=Math.random;fx={b:[...Array(14)].map(()=>({x:r()*W,y:H+r()*250,v:.6+r(),c:C[Math.floor(r()*4)],ph:r()*6})),f:[...Array(60)].map(()=>({x:r()*W,y:r()*H,v:1+r()*1.5,c:C[Math.floor(r()*5)],ph:r()*6}))}}
+function reset(){fx=null;st='title';sc=0;lives=3;nxt=0;inv=0;msg='';p={x:30,y:60};
  clouds=[0,1,2].map(i=>({x:120+i*130,y:90+i*70,vx:(i%2?1:-1)*(.8+i*.3),vy:(i%2?-1:1)*.7}));}
 reset();
 function beep(f,d=.1){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),v=a.createGain();o.type='square';o.frequency.value=f;v.gain.value=.05;o.connect(v);v.connect(a.destination);o.start();o.stop(a.currentTime+d)}catch(e){}}
 function hurt(){lives--;inv=90;p={x:30,y:60};beep(120,.3);if(lives<=0)st='over'}
 function ask(l){const o=l.a.map((t,i)=>({t,c:i==0}));o.sort(()=>Math.random()-.5);q={l,o};st='quiz'}
 function answer(i){if(st!='quiz'||!q.o[i])return;const ok=q.o[i].c;
- if(ok){sc+=100;beep(880,.2);msg='✔ Correct! +100'}else{lives--;beep(150,.3);msg='✘ Answer: '+q.l.a[0]}
+ if(ok){sc+=100;beep(880,.2);msg='✔️ Correct! +100'}else{lives--;beep(150,.3);msg='✘ Answer: '+q.l.a[0]}
  mt=120;nxt++;st=lives<=0?'over':(nxt>=L.length?'win':'play')}
 function update(){
  if(st!='play')return;
@@ -58,25 +58,29 @@ function draw(){
   g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(l.x-15-r,l.y-15-r,30+2*r,30+2*r);
   g.font='18px serif';g.textAlign='center';g.fillStyle='#000';g.fillText(d?'✓':l.i,l.x,l.y+7);
   T(i+1+'',l.x-19,l.y-17,10,BR)});
- clouds.forEach(c=>{g.font='24px serif';g.textAlign='center';g.fillText('🌧️',c.x,c.y+8)});
+ clouds.forEach(c=>{g.font='24px serif';g.textAlign='center';g.fillText('🌧',c.x,c.y+8)});
  if(!inv||Math.floor(Date.now()/80)%2){g.fillStyle=GD;g.fillRect(p.x-7,p.y-11,14,5);g.fillStyle='#e8b98a';g.fillRect(p.x-6,p.y-6,12,7);
   g.fillStyle=G;g.fillRect(p.x-7,p.y+1,14,9);g.fillStyle=BR;g.fillRect(p.x-6,p.y+10,5,4);g.fillRect(p.x+1,p.y+10,5,4)}
  g.fillStyle=BR;g.fillRect(0,0,W,30);g.fillStyle=GD;g.fillRect(0,30,W,2);
  T('SCORE '+String(sc).padStart(4,'0'),8,20,13,GD,'left');
- T('LIVES '+'♥'.repeat(Math.max(lives,0)),W/2,20,13,'#ff6b5a');
+ T('LIVES '+'♥️'.repeat(Math.max(lives,0)),W/2,20,13,'#ff6b5a');
  T('STAMPS '+Math.floor(nxt/2)+'/3',W-8,20,13,GD,'right');
  if(st=='play'){const l=L[nxt];T('NEXT: '+l.n,W/2,H-6,11,BR);if(mt>0)T(msg,W/2,60,14,RD)}
  if(st=='title'||st=='over'||st=='win'||st=='quiz'){g.fillStyle='rgba(13,59,50,.93)';g.fillRect(20,50,W-40,H-80);g.strokeStyle=GD;g.lineWidth=3;g.strokeRect(20,50,W-40,H-80)}
  if(st=='title'){T('HERITAGE QUEST',W/2,100,26,GD);T('KELANTAN EDITION',W/2,122,12);
-  T('Visit all 6 stops in order.',W/2,160,12);T('Answer clues, dodge the rain 🌧️',W/2,180,12);
-  T('2 places = 1 stamp = 1 voucher',W/2,200,12);T('Arrows/WASD or D-pad to move',W/2,222,11,GD);
-  if(Math.floor(Date.now()/500)%2)T('▶ PRESS ENTER / TAP TO START',W/2,262,13,'#fff')}
+  T('Visit all 6 stops in order.',W/2,160,12);T('Answer clues, dodge the rain 🌧',W/2,180,12);
+  T('2 places = 1 stamp',W/2,200,12);T('Arrows/WASD or D-pad to move',W/2,222,11,GD);
+  if(Math.floor(Date.now()/500)%2)T('▶️ PRESS ENTER / TAP TO START',W/2,262,13,'#fff')}
  if(st=='quiz'){T(q.l.i+' '+q.l.n,W/2,78,15,GD);wrap(q.l.q,W/2,104,380,13);
   q.o.forEach((o,i)=>{g.fillStyle=G;g.fillRect(50,150+i*40,W-100,32);g.strokeStyle=GD;g.lineWidth=2;g.strokeRect(50,150+i*40,W-100,32);T((i+1)+'. '+o.t,W/2,171+i*40,13)})}
  if(st=='over'){T('GAME OVER',W/2,120,28,'#ff6b5a');T('Score: '+sc+'  Stops: '+nxt+'/6',W/2,165,14);
   T('Tap / ENTER to retry',W/2,230,13,GD)}
- if(st=='win'){T('★ HUNT COMPLETE ★',W/2,88,20,GD);T('Score: '+sc+'  Stamps: 3/3',W/2,115,13);
-  FOOD.forEach((f,i)=>T('Voucher '+(i+1)+': '+f,W/2,150+i*26,13));T('Tap / ENTER to play again',W/2,262,12,GD)}
+ if(st=='win'){if(!fx)mkfx();
+  fx.f.forEach(c=>{c.y+=c.v;c.x+=Math.sin(c.ph+=.05);if(c.y>H)c.y=32;g.fillStyle=c.c;g.fillRect(c.x,c.y,5,5)});
+  fx.b.forEach(b=>{b.y-=b.v;b.x+=Math.sin(b.ph+=.03)*.5;if(b.y<-40)b.y=H+20;g.fillStyle=b.c;g.fillRect(b.x-8,b.y-10,16,20);g.fillRect(b.x-5,b.y-13,10,3);g.fillRect(b.x-5,b.y+10,10,3);g.fillStyle='#fff';g.fillRect(b.x-5,b.y-7,3,5);g.fillStyle=CR;g.fillRect(b.x,b.y+13,1,16)});
+  T('🎉 CONGRATULATIONS! 🎉',W/2,105,22,GD);T('You completed the Heritage Hunt!',W/2,135,13);
+  T('FINAL SCORE',W/2,180,13,CR);T(String(sc),W/2,225,40,'#fff');
+  T('Tap / ENTER to play again',W/2,268,12,GD)}
 }
 function loop(){update();draw();requestAnimationFrame(loop)}loop();
 function go(){if(st=='title'){st='play'}else if(st=='over'||st=='win'){reset();st='play'}}
@@ -90,4 +94,4 @@ cv.onpointerdown=e=>{const r=cv.getBoundingClientRect(),y=(e.clientY-r.top)*H/r.
 </script>
 """
 components.html(HTML, height=620)
-st.markdown("**Tip:** 2 locations = 1 stamp = 1 food voucher, just like the Heritage Hunt map!")
+st.markdown("Tip: 2 locations = 1 stamp, just like the Heritage Hunt map!")
